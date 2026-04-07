@@ -1,47 +1,88 @@
-# 🤖 AI Support Agent
+# AI Support Agent
 
-An AI-powered support assistant that answers customer questions using **only** the business information you provide. No hallucination, no outside knowledge — just accurate, grounded answers.
+A context-grounded AI assistant that answers customer questions using **only** the business information you provide. Built to demonstrate practical applied AI — prompt engineering, grounding, streaming, and clean product UX.
 
-Built with **Python**, **Streamlit**, and the **OpenAI API**.
-
-![Python](https://img.shields.io/badge/Python-3.9+-blue?logo=python&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.x-FF4B4B?logo=streamlit&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.9+-3776AB?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.32+-FF4B4B?logo=streamlit&logoColor=white)
 ![OpenAI](https://img.shields.io/badge/OpenAI-API-412991?logo=openai&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
 ---
 
-## What It Does
+## The Problem
 
-1. You paste your business information (FAQs, policies, product details, hours, etc.)
-2. You ask a question
-3. The AI answers using **only** the context you provided
-4. If the answer isn't in the context, it says so clearly
+Most businesses answer the same customer questions repeatedly — hours, pricing, policies, FAQs. Generic chatbots either hallucinate answers or require expensive fine-tuning to stay accurate.
 
-This is a clean MVP that demonstrates how businesses can use LLMs for grounded, context-aware customer support — without fine-tuning or complex infrastructure.
+## The Solution
+
+This app takes a different approach: **context grounding**. The user pastes their business information directly into the app. The LLM is prompted to answer **strictly** from that context — no outside knowledge, no hallucination. If the answer isn't in the provided data, the agent says so clearly.
+
+This is the same pattern used in production RAG systems, simplified to its core to show the concept clearly.
 
 ---
 
-## Demo
+## How It Works
 
-| Step | Screenshot Description |
-|------|----------------------|
-| 1 | Paste business info or click **Load Sample** |
-| 2 | Type a customer question |
-| 3 | Get a structured, accurate answer |
+```
+┌─────────────────────────────────┐
+│   User pastes business info     │
+│   + asks a question             │
+└──────────────┬──────────────────┘
+               │
+               ▼
+┌─────────────────────────────────┐
+│   System prompt built with      │
+│   business info as grounding    │
+│   context + strict instructions │
+└──────────────┬──────────────────┘
+               │
+               ▼
+┌─────────────────────────────────┐
+│   OpenAI Chat Completions API   │
+│   (streaming response)          │
+└──────────────┬──────────────────┘
+               │
+               ▼
+┌─────────────────────────────────┐
+│   Streamed answer displayed     │
+│   in the UI in real time        │
+└─────────────────────────────────┘
+```
 
-> Add screenshots to a `/screenshots` folder and reference them here to make this section visual.
+---
+
+## Key Features
+
+- **Context grounding** — the model answers only from the provided business data
+- **Hallucination refusal** — if the answer isn't in the context, the agent declines clearly
+- **Streaming responses** — tokens stream to the UI in real time for a responsive UX
+- **Configurable settings** — model selection and temperature control via sidebar
+- **Sample data included** — one-click demo with a fictional business (Bolt Fitness Studio)
+- **Separated concerns** — config, prompts, and sample data live in `config.py`; app logic in `app.py`
+- **Specific error handling** — catches authentication, rate limit, and general API errors independently
+
+---
+
+## Design Decisions
+
+| Decision | Reasoning |
+|----------|-----------|
+| Context in system prompt (not RAG) | Keeps the MVP simple and dependency-free while demonstrating the same grounding principle |
+| Streaming enabled | Real-time token output improves perceived performance and matches production chat UX |
+| Temperature default 0.2 | Low temperature reduces creative drift, prioritizing factual accuracy |
+| Prompt uses explicit refusal instruction | Prevents the model from guessing when context is insufficient |
+| Config separated from app logic | Clean architecture — easy to extend, test, or swap components |
 
 ---
 
 ## Tech Stack
 
-| Tool | Purpose |
-|------|---------|
-| Python | Core language |
-| Streamlit | Frontend UI |
-| OpenAI API | LLM for generating answers |
-| python-dotenv | Environment variable management |
+| Component | Tool | Why |
+|-----------|------|-----|
+| Language | Python 3.9+ | Industry standard for AI/ML applications |
+| UI | Streamlit | Rapid prototyping with minimal frontend code |
+| LLM | OpenAI Chat Completions API | Reliable, well-documented, supports streaming |
+| Config | python-dotenv | Secure API key management via environment variables |
 
 ---
 
@@ -52,41 +93,25 @@ This is a clean MVP that demonstrates how businesses can use LLMs for grounded, 
 - Python 3.9+
 - An [OpenAI API key](https://platform.openai.com/api-keys)
 
-### 1. Clone the repo
+### Setup
 
 ```bash
+# Clone
 git clone https://github.com/sebasfaj4/ai-support-agent.git
 cd ai-support-agent
-```
 
-### 2. Create a virtual environment
-
-```bash
+# Virtual environment
 python3 -m venv venv
 source venv/bin/activate
-```
 
-### 3. Install dependencies
-
-```bash
+# Dependencies
 pip install -r requirements.txt
-```
 
-### 4. Set up your API key
-
-```bash
+# API key
 cp .env.example .env
-```
+# Open .env and add your OpenAI API key
 
-Open `.env` and add your key:
-
-```
-OPENAI_API_KEY=sk-your-key-here
-```
-
-### 5. Run the app
-
-```bash
+# Run
 streamlit run app.py
 ```
 
@@ -96,16 +121,18 @@ The app opens at **http://localhost:8501**.
 
 ## Example
 
-**Business info provided:**
-> Bolt Fitness Studio offers three plans: Basic ($29/mo), Pro ($59/mo), and Elite ($99/mo). Free 3-day trial for first-time visitors. Open Mon–Fri 5AM–10PM.
+**Context provided:**
+> Bolt Fitness Studio — Basic ($29/mo), Pro ($59/mo), Elite ($99/mo). Free 3-day trial. Open Mon–Fri 5 AM–10 PM.
 
-**Question:** *What membership plans do you offer?*
+**Question:** *What plans do you offer and is there a free trial?*
 
 **Answer:**
 > Bolt Fitness Studio offers three membership plans:
-> - **Basic** — $29/month: access to gym floor and locker rooms
-> - **Pro** — $59/month: includes group classes and sauna
-> - **Elite** — $99/month: unlimited classes, 1 personal trainer session per month, recovery room
+> - **Basic** — $29/month: gym floor and locker room access
+> - **Pro** — $59/month: group classes and sauna included
+> - **Elite** — $99/month: unlimited classes, 1 personal trainer session/month, recovery room
+>
+> Yes, first-time visitors can try a **free 3-day pass** before committing to a plan.
 
 ---
 
@@ -113,36 +140,27 @@ The app opens at **http://localhost:8501**.
 
 ```
 ai-support-agent/
-├── app.py              # Main Streamlit application
-├── requirements.txt    # Python dependencies
+├── app.py              # Streamlit application and UI logic
+├── config.py           # Prompt templates, model settings, sample data
+├── requirements.txt    # Pinned Python dependencies
 ├── .env.example        # Environment variable template
-├── .env                # Your API key (git-ignored)
-├── .gitignore          # Files excluded from version control
+├── .gitignore          # Git ignore rules
 └── README.md           # Documentation
 ```
 
 ---
 
-## Key Features
+## Roadmap
 
-- **Context-only answers** — the model never uses outside knowledge
-- **Structured responses** — answers are clear, scannable, and actionable
-- **Sample data included** — click one button to load a test business and start asking questions
-- **Input validation** — handles empty fields and missing API keys gracefully
-- **Clean UI** — minimal, focused layout with custom styling
-
----
-
-## Future Improvements
-
-- [ ] Chat history with multi-turn conversation
-- [ ] Upload business docs (PDF, DOCX) instead of pasting text
-- [ ] Multiple AI model support (Claude, Gemini)
-- [ ] Deploy to Streamlit Cloud
-- [ ] Token usage tracking and cost display
+- [ ] Multi-turn conversation with chat history
+- [ ] Document upload (PDF/DOCX) with text extraction
+- [ ] RAG pipeline with vector embeddings for large knowledge bases
+- [ ] Multi-model support (Claude, Gemini)
+- [ ] Token usage tracking and cost estimation
+- [ ] Deployment to Streamlit Cloud
 
 ---
 
 ## License
 
-MIT — free to use, modify, and distribute.
+MIT
