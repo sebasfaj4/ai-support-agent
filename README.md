@@ -150,6 +150,41 @@ ai-support-agent/
 
 ---
 
+## Real Use Case
+
+This tool can be used by:
+- **Customer support teams** answering repetitive questions at scale
+- **Sales teams** responding to inbound leads with accurate product info
+- **Internal knowledge assistants** for onboarding or HR policy lookups
+- **Small businesses** automating FAQs without building a full chatbot
+
+**Example:** A clinic can paste its services, pricing, and policies, and instantly answer patient questions without manual responses.
+
+---
+
+## Business Impact
+
+- Reduces repetitive customer support workload
+- Improves response consistency and accuracy
+- Eliminates hallucinated answers by grounding responses in business data
+- Enables non-technical teams to leverage AI instantly
+
+---
+
+## Why This Project Matters
+
+This project demonstrates core skills required for applied AI engineering roles:
+
+- **Prompt engineering** — structured system prompts with explicit grounding and refusal rules
+- **User-facing AI applications** — clean, production-style UI with streaming responses
+- **LLM API integration** — OpenAI Chat Completions with configurable model and temperature
+- **Hallucination prevention** — context-grounded architecture that refuses when data is missing
+- **Software engineering fundamentals** — separated concerns, error handling, type hints, clean project structure
+
+These are the same patterns used in production AI systems at companies building customer-facing LLM applications.
+
+---
+
 ## Roadmap
 
 - [ ] Multi-turn conversation with chat history
